@@ -98,6 +98,7 @@ $navGroups = [
         'hint' => 'Accès et sécurité',
         'items' => [
             ['path' => '/users', 'label' => 'Utilisateurs', 'icon' => 'shield', 'roles' => ['super-admin', 'admin-rh']],
+            ['path' => '/logs', 'label' => 'Journal d’activité', 'icon' => 'clock', 'roles' => ['super-admin', 'admin-rh']],
         ],
     ],
 ];

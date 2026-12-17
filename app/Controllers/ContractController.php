@@ -161,6 +161,9 @@ class ContractController extends Controller
         }
 
         $count = $this->contracts->expireOverdue($this->companyScope());
+        if ($count > 0) {
+            Auth::log('contracts_expired', $this->logCompanyId(), Auth::id(), ['count' => $count]);
+        }
         $this->json([
             'success' => true,
             'message' => $count . ' contrat(s) expire(s) automatiquement.',

@@ -2,6 +2,7 @@
 
 use App\Controllers\AuthController;
 use App\Controllers\AttendanceController;
+use App\Controllers\AuditLogController;
 use App\Controllers\CompanyController;
 use App\Controllers\ContractController;
 use App\Controllers\DeclarationController;
@@ -150,6 +151,9 @@ $router->post('/users/delete', [UserController::class, 'delete'], $userAccess);
 $router->get('/users/permissions/data', [UserController::class, 'permissionData'], $userAccess);
 $router->post('/users/delegations/save', [UserController::class, 'saveDelegations'], $userAccess);
 $router->post('/users/permissions/save', [UserController::class, 'savePermissions'], $userAccess);
+$router->get('/logs', [AuditLogController::class, 'index'], $userAccess);
+$router->get('/logs/show', [AuditLogController::class, 'show'], $userAccess);
+$router->get('/logs/export', [AuditLogController::class, 'export'], $userAccess);
 $router->get('/login', [AuthController::class, 'login']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/logout', [AuthController::class, 'logout'], [AuthMiddleware::class]);

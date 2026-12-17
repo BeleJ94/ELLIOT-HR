@@ -17,6 +17,7 @@ $quickLinks = [
     ['label' => 'Déclarations', 'path' => '/declarations', 'icon' => 'chart', 'roles' => ['super-admin', 'admin-rh']],
     ['label' => 'Organisation', 'path' => '/departments', 'icon' => 'layers', 'roles' => ['super-admin', 'admin-rh', 'manager']],
     ['label' => 'Utilisateurs', 'path' => '/users', 'icon' => 'shield', 'roles' => ['super-admin', 'admin-rh']],
+    ['label' => 'Journal d’activité', 'path' => '/logs', 'icon' => 'clock', 'roles' => ['super-admin', 'admin-rh']],
 ];
 $quickLinks = array_values(array_filter($quickLinks, static fn(array $link): bool => in_array($topbarRole, $link['roles'], true)));
 ?>

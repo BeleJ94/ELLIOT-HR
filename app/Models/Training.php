@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Core\AuditTrail;
 use App\Core\Database;
 use App\Core\Model;
 use DateInterval;
@@ -278,6 +279,11 @@ class Training extends Model
 
             $status = $payload['status'] ?? 'present';
             $status = in_array($status, ['present', 'absent', 'late', 'excused'], true) ? $status : 'present';
+            AuditTrail::watch('training_attendance', (int) Database::query(
+                'SELECT id FROM training_attendance
+                 WHERE training_session_day_id = :day_id AND training_participant_id = :participant_id',
+                ['day_id' => (int) $day['id'], 'participant_id' => (int) $participant['id']]
+            )->fetchColumn());
             Database::query(
                 'INSERT INTO training_attendance
                     (company_id, training_session_id, training_session_day_id, training_participant_id, employee_id, status, notes, created_at)

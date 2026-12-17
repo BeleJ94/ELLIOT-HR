@@ -315,6 +315,7 @@ class MedicalController extends Controller
             return;
         }
 
+        Auth::log('medical_claim_paid', null, Auth::id(), ['medical_claim_id' => $this->requestId()]);
         $this->json(['success' => true, 'message' => 'Facture marquee payee.', 'reload' => true]);
     }
 

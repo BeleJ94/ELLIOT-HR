@@ -196,6 +196,11 @@ class Attendance extends Model
                     $status = 'late';
                 }
 
+                // L'ecran renvoie toutes les lignes : ne rien ecrire ni historiser sans changement.
+                if ($old && !$this->hasChanges($old, $checkIn, $checkOut, $status, $notes)) {
+                    continue;
+                }
+
                 $payload = [
                     'company_id' => $companyId,
                     'employee_id' => $employeeId,
@@ -746,6 +751,17 @@ class Attendance extends Model
                 'reason' => $reason ?: null, 'changed_by' => $userId,
             ]
         );
+    }
+
+    private function hasChanges(array $old, ?string $checkIn, ?string $checkOut, string $status, ?string $notes): bool
+    {
+        // Le formulaire travaille a la minute : les secondes d'un pointage ne comptent pas.
+        $minute = static fn($time): string => substr((string) $time, 0, 5);
+
+        return $minute($old['check_in'] ?? null) !== $minute($checkIn)
+            || $minute($old['check_out'] ?? null) !== $minute($checkOut)
+            || (string) ($old['status'] ?? '') !== $status
+            || trim((string) ($old['notes'] ?? '')) !== (string) $notes;
     }
 
     private function normalizeStatus(string $status): string

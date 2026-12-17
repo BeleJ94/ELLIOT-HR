@@ -105,6 +105,22 @@ class Auth
 
     public static function log(string $action, ?int $companyId = null, ?int $userId = null, array $data = []): void
     {
+        // Sans entreprise explicite, rattacher l'action a celle de son auteur.
+        $actor = self::user();
+        if ($companyId === null && isset($actor['company_id'])) {
+            $companyId = (int) $actor['company_id'];
+        }
+
+        try {
+            $changes = AuditTrail::take($companyId);
+            // Les presences groupees ont deja leur propre historique (attendance_changes).
+            if ($changes !== null && $action !== 'attendance_bulk_saved') {
+                $data['_changes'] = $changes;
+            }
+        } catch (Throwable $exception) {
+            error_log($exception->getMessage());
+        }
+
         try {
             Database::query(
                 'INSERT INTO audit_logs

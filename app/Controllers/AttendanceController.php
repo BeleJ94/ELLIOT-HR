@@ -194,7 +194,9 @@ class AttendanceController extends Controller
             ]);
             $this->json([
                 'success' => true,
-                'message' => $result['saved'] . ' ligne(s) enregistrée(s).',
+                'message' => $result['saved'] > 0
+                    ? $result['saved'] . ' modification(s) enregistrée(s).'
+                    : 'Aucune modification à enregistrer.',
                 'saved' => $result['saved'],
                 'anomalies' => $result['anomalies'],
                 'reload' => true,

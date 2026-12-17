@@ -257,6 +257,9 @@ class CompanyController extends Controller
 
         $branchId = (int) ($_POST['branch_id'] ?? $_GET['branch_id'] ?? 0);
         $deleted = $branchId > 0 && $this->companies->deleteBranch($branchId, $this->companyScope());
+        if ($deleted) {
+            Auth::log('company_branch_deleted', null, Auth::id(), ['branch_id' => $branchId]);
+        }
 
         $this->json([
             'success' => $deleted,

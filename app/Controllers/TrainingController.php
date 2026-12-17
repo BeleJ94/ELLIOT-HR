@@ -129,6 +129,9 @@ class TrainingController extends Controller
         }
 
         $count = $this->trainings->addParticipants($sessionId, $employeeIds, $this->companyScope());
+        if ($count > 0) {
+            Auth::log('training_participants_added', null, Auth::id(), ['training_session_id' => $sessionId, 'count' => $count]);
+        }
         $this->json(['success' => true, 'message' => $count . ' participant(s) ajoute(s).', 'reload' => true]);
     }
 
@@ -151,6 +154,7 @@ class TrainingController extends Controller
             return;
         }
 
+        Auth::log('training_attendance_saved', null, Auth::id(), ['training_session_day_id' => $dayId, 'count' => count($rows)]);
         $this->json(['success' => true, 'message' => 'Presences enregistrees.', 'reload' => true]);
     }
 
@@ -166,6 +170,7 @@ class TrainingController extends Controller
             return;
         }
 
+        Auth::log('training_session_finalized', null, Auth::id(), ['training_session_id' => $this->requestId()]);
         $this->json(['success' => true, 'message' => 'Session finalisee.', 'reload' => true]);
     }
 

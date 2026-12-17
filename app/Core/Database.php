@@ -56,8 +56,10 @@ class Database
 
     public static function query(string $sql, array $params = []): PDOStatement
     {
+        AuditTrail::before($sql, $params);
         $statement = self::connection()->prepare($sql);
         $statement->execute($params);
+        AuditTrail::after($sql, $statement->rowCount());
 
         return $statement;
     }

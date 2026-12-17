@@ -343,6 +343,10 @@ class PayrollController extends Controller
         }
 
         $rows = $this->payslips->journal((int) $period['id'], $this->companyScope());
+        Auth::log('payroll_journal_exported', (int) $period['company_id'], Auth::id(), [
+            'payroll_period_id' => (int) $period['id'],
+            'rows' => count($rows),
+        ]);
 
         header('Content-Type: application/vnd.ms-excel; charset=utf-8');
         header('Content-Disposition: attachment; filename="journal-paie-' . (int) $period['id'] . '.xls"');
