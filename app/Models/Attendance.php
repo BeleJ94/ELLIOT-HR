@@ -217,7 +217,7 @@ class Attendance extends Model
                     );
                     $attendanceId = (int) $old['id'];
                 } else {
-                    $attendanceId = $this->create($payload);
+                    $attendanceId = $this->createOrRestore($payload);
                 }
                 $this->logChange($companyId, $dayId, $attendanceId, $employeeId, $date, $old ? 'attendance_updated' : 'attendance_created', $old, $payload, $reason, $userId);
                 $saved++;
@@ -556,7 +556,7 @@ class Attendance extends Model
             return $this->findForDate($employeeId, $date);
         }
 
-        $id = $this->create([
+        $id = $this->createOrRestore([
             'company_id' => (int) $employee['company_id'],
             'employee_id' => $employeeId,
             'attendance_date' => $date,
@@ -579,7 +579,7 @@ class Attendance extends Model
         $existing = $this->findForDate($employeeId, $date);
 
         if (!$existing) {
-            $id = $this->create([
+            $id = $this->createOrRestore([
                 'company_id' => (int) $employee['company_id'],
                 'employee_id' => $employeeId,
                 'attendance_date' => $date,
@@ -626,7 +626,7 @@ class Attendance extends Model
             return $this->findForDate($employeeId, $date);
         }
 
-        $id = $this->create([
+        $id = $this->createOrRestore([
             'company_id' => (int) $employee['company_id'],
             'employee_id' => $employeeId,
             'attendance_date' => $date,
@@ -675,6 +675,43 @@ class Attendance extends Model
         )->fetch();
 
         return $row ?: null;
+    }
+
+    /**
+     * La cle unique (employee_id, attendance_date) inclut les lignes supprimees
+     * logiquement : on reutilise donc la ligne effacee au lieu d'en inserer une autre.
+     */
+    private function createOrRestore(array $payload): int
+    {
+        $deletedId = Database::query(
+            'SELECT id FROM attendance
+             WHERE employee_id = :employee_id
+             AND attendance_date = :attendance_date
+             AND deleted_at IS NOT NULL
+             LIMIT 1',
+            ['employee_id' => $payload['employee_id'], 'attendance_date' => $payload['attendance_date']]
+        )->fetchColumn();
+
+        if (!$deletedId) {
+            return $this->create($payload);
+        }
+
+        Database::query(
+            'UPDATE attendance
+             SET company_id = :company_id, check_in = :check_in, check_out = :check_out,
+                 status = :status, notes = :notes, deleted_at = NULL, updated_at = NOW()
+             WHERE id = :id',
+            [
+                'company_id' => $payload['company_id'],
+                'check_in' => $payload['check_in'] ?? null,
+                'check_out' => $payload['check_out'] ?? null,
+                'status' => $payload['status'],
+                'notes' => $payload['notes'] ?? null,
+                'id' => (int) $deletedId,
+            ]
+        );
+
+        return (int) $deletedId;
     }
 
     private function ensureDay(int $companyId, string $date): int
